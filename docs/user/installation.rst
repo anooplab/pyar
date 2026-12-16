@@ -10,8 +10,7 @@ command-line environment; on Windows use a Linux environment such as WSL.
 Commands below use a POSIX shell. Installation on your own macOS/WSL environment
 must still be checked with ``pyar doctor`` and the first tutorial.
 
-These pages describe PyAR 1.6. This development version is installed from the
-repository until an approved package release is available. The distribution is
+These pages describe PyAR 1.6, which is published on PyPI. The distribution is
 called ``pyar-chem``; the command and Python package are called ``pyar``.
 
 .. code-block:: bash
@@ -19,14 +18,21 @@ called ``pyar-chem``; the command and Python package are called ``pyar``.
    python3.11 -m venv .venv
    source .venv/bin/activate
    python -m pip install --upgrade pip
-   python -m pip install "pyar-chem[selection,xtb,conformer] @ git+https://github.com/anooplab/pyar.git@master"
+   python -m pip install "pyar-chem[selection,xtb,conformer]==1.6.0"
    pyar --version
    pyar --help
 
-For a reproducible environment replace ``master`` with the commit you intend
-to use and retain the resolved package versions. Avoid installing into your
-system Python. A plain ``pip install pyar-chem`` installs the currently published
-release, which may differ from the version described here.
+For a reproducible environment keep the version pin and retain the resolved
+package versions. Avoid installing into your system Python. Releases 1.5.x and
+earlier use different commands and run files; keep a separate environment for
+work done with them.
+
+To try unreleased changes from the development branch instead, install from
+the repository and pin the commit you test:
+
+.. code-block:: bash
+
+   python -m pip install "pyar-chem[selection,xtb,conformer] @ git+https://github.com/anooplab/pyar.git@master"
 
 Install a calculation backend
 ------------------------------

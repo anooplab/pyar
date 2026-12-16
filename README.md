@@ -8,7 +8,7 @@ It is written in Python on top of NumPy, SciPy and NetworkX. External engines su
 
 Python 3.11–3.13 is the supported range, tested in CI. The distribution is `pyar-chem`; the Python namespace is `pyar`.
 
-> **Version note:** this README and the documentation describe **PyAR 1.6**, which has a new command-line interface. `pip install pyar-chem` from PyPI currently gives an older release (1.5.x) with different commands. Until 1.6 is published, install from GitHub as shown below. Keep your existing environment for work done with older versions; older runs are not migrated automatically.
+> **Version note:** this README and the documentation describe **PyAR 1.6**, which is published on PyPI and has a new command-line interface. Releases 1.5.x and earlier use different commands and run files. Keep your existing environment for work done with older versions; older runs are not migrated automatically. See the [1.6.0 release notes](https://github.com/anooplab/pyar/releases/tag/v1.6.0).
 
 ## Quick start
 
@@ -18,7 +18,7 @@ Python 3.11–3.13 is the supported range, tested in CI. The distribution is `py
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install "pyar-chem[selection,xtb,conformer] @ git+https://github.com/anooplab/pyar.git@master"
+python -m pip install "pyar-chem[selection,xtb,conformer]==1.6.0"
 pyar --help
 pyar doctor
 ```
@@ -33,13 +33,13 @@ xtb --version
 3. Run a first calculation on water:
 
 ```bash
-curl -O https://raw.githubusercontent.com/anooplab/pyar/master/docs/examples/water.xyz
+curl -O https://raw.githubusercontent.com/anooplab/pyar/v1.6.0/docs/examples/water.xyz
 pyar energy water.xyz --backend xtb --check
 pyar optimize water.xyz --backend xtb
 pyar frequency job_water/result_water.xyz --backend xtb
 ```
 
-`--check` validates inputs and the backend route without running a calculation. `pyar doctor` lists which optional packages and programs it can find. For reproducible work, pin a commit instead of `master`.
+`--check` validates inputs and the backend route without running a calculation. `pyar doctor` lists which optional packages and programs it can find. For reproducible work, keep the version pin and record the resolved package versions. To try unreleased changes, install from GitHub with `"pyar-chem[selection,xtb,conformer] @ git+https://github.com/anooplab/pyar.git@master"`.
 
 ## Documentation
 
