@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix the post-publish PyPI verifier: smoke-test the console scripts that the
+  installed distribution declares (requiring `pyar`) instead of the removed
+  `pyar-cli` command, and retry the clean `pip install` while PyPI's index
+  catches up with a fresh upload.
+
 ## 1.6.0 - 2026-12-16
 
 - Rewrite the README opening for new users: a plain description of what PyAR

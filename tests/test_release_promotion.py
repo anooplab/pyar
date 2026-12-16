@@ -197,3 +197,39 @@ def test_assert_unpublished_only_accepts_a_pypi_404(monkeypatch):
     monkeypatch.setattr(promotion.urllib.request, "urlopen", unavailable)
     with pytest.raises(PromotionError, match="HTTP 503"):
         assert_unpublished("1.5.2")
+
+
+def test_cli_smoke_commands_follow_installed_entry_points():
+    from tools.verify_pypi_release import select_cli_commands
+
+    assert select_cli_commands(["pyar"]) == ["pyar"]
+    assert select_cli_commands(["pyar", "pyar-extra", "pyar"]) == [
+        "pyar",
+        "pyar-extra",
+    ]
+    with pytest.raises(RegistryError, match="required commands"):
+        select_cli_commands(["pyar-cli"])
+    with pytest.raises(RegistryError, match="required commands"):
+        select_cli_commands([])
+
+
+def test_pypi_install_retries_until_index_serves_version():
+    import subprocess
+
+    from tools.verify_pypi_release import install_with_retry
+
+    calls, sleeps = [], []
+
+    def flaky(command, **kwargs):
+        calls.append(command)
+        if len(calls) < 3:
+            raise subprocess.CalledProcessError(1, command)
+
+    install_with_retry(["pip"], attempts=5, run=flaky, sleep=sleeps.append)
+    assert len(calls) == 3 and len(sleeps) == 2
+
+    def always_fails(command, **kwargs):
+        raise subprocess.CalledProcessError(1, command)
+
+    with pytest.raises(subprocess.CalledProcessError):
+        install_with_retry(["pip"], attempts=2, run=always_fails, sleep=lambda _: None)

@@ -70,6 +70,56 @@ def verify_registry(
     )
 
 
+REQUIRED_CLI_COMMANDS = ("pyar",)
+CONSOLE_SCRIPTS_CODE = (
+    "import importlib.metadata as m, json; "
+    "print(json.dumps(sorted(e.name for e in "
+    "m.distribution('pyar-chem').entry_points if e.group == 'console_scripts')))"
+)
+
+
+def select_cli_commands(declared: list[str]) -> list[str]:
+    """Return the installed console scripts to smoke-test.
+
+    The list comes from the installed distribution's own metadata so the
+    verifier follows the published command surface. It fails closed when a
+    required command is missing.
+    """
+    commands = sorted(set(declared))
+    missing = [name for name in REQUIRED_CLI_COMMANDS if name not in commands]
+    if missing:
+        raise RegistryError(
+            f"installed pyar-chem does not declare required commands {missing!r}; "
+            f"declared console scripts: {commands!r}"
+        )
+    return commands
+
+
+def install_with_retry(
+    command: list[str],
+    *,
+    attempts: int = 20,
+    interval: float = 15.0,
+    run=subprocess.run,
+    sleep=time.sleep,
+    **kwargs,
+) -> None:
+    """Install from PyPI, retrying while the simple index catches up.
+
+    A freshly uploaded version can be visible in the JSON API before pip's
+    index view is refreshed, so a failed install is retried for a bounded
+    period before the error is reported.
+    """
+    for attempt in range(attempts):
+        try:
+            run(command, check=True, **kwargs)
+            return
+        except subprocess.CalledProcessError:
+            if attempt + 1 >= attempts:
+                raise
+            sleep(interval)
+
+
 def install_and_smoke(version: str, *, timeout: int = 600) -> dict:
     with tempfile.TemporaryDirectory(prefix="pyar-pypi-smoke-") as temporary:
         root = Path(temporary)
@@ -80,11 +130,11 @@ def install_and_smoke(version: str, *, timeout: int = 600) -> dict:
         clean_env.pop("PYTHONPATH", None)
         clean_env.pop("PYTHONHOME", None)
         clean_env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
-        subprocess.run(
+        clean_env["PIP_NO_CACHE_DIR"] = "1"
+        install_with_retry(
             [str(python), "-m", "pip", "install", f"pyar-chem=={version}"],
             cwd=root,
             env=clean_env,
-            check=True,
             timeout=timeout,
         )
         subprocess.run(
@@ -112,7 +162,17 @@ def install_and_smoke(version: str, *, timeout: int = 600) -> dict:
             raise RegistryError(
                 f"installed import resolved outside clean venv: {imported}"
             )
-        for command in ("pyar-cli", "pyar"):
+        listed = subprocess.run(
+            [str(python), "-c", CONSOLE_SCRIPTS_CODE],
+            cwd=root,
+            env=clean_env,
+            text=True,
+            capture_output=True,
+            check=True,
+            timeout=timeout,
+        ).stdout
+        commands = select_cli_commands(json.loads(listed))
+        for command in commands:
             subprocess.run(
                 [str(environment / "bin" / command), "--help"],
                 cwd=root,
@@ -124,7 +184,7 @@ def install_and_smoke(version: str, *, timeout: int = 600) -> dict:
         return {
             "installed_version": version,
             "import_path": imported,
-            "cli_smokes": ["pyar-cli --help", "pyar --help"],
+            "cli_smokes": [f"{command} --help" for command in commands],
         }
 
 
