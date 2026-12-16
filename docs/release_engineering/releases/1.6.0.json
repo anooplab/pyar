@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "status": "DRAFT",
+  "status": "APPROVED",
   "version": "1.6.0",
   "candidate_sha": "4fbf06dc1dee1fa379bfae4f3d52a8e36cf6006c",
   "target_registry": "https://upload.pypi.org/legacy/",
-  "approved_by": "",
-  "approved_at_utc": "",
+  "approved_by": "anooplab",
+  "approved_at_utc": "2026-12-16T16:49:24Z",
   "scientific_scope_status": "PASS_SCOPED",
   "scientific_scope": "Candidate-bound real-backend evidence: Scientific Tier 2 run 49821248227 (Real xTB GFN2 scan smoke, xTB 6.7.1). Software, installation and documentation evidence: CI run 49821161496.",
   "scientific_exclusions": [
@@ -53,7 +53,7 @@
     ]
   },
   "artifacts": {
-    "pyar_chem-1.6.0-py3-none-any.whl": "PASTE_WHEEL_SHA256_HERE",
-    "pyar_chem-1.6.0.tar.gz": "PASTE_SDIST_SHA256_HERE"
+    "pyar_chem-1.6.0.tar.gz": "75f9d6e60dd7e2b671bbfa818db23ed9300c7326a7c6fd24f3e0fde5eb690f99",
+    "pyar_chem-1.6.0-py3-none-any.whl": "276b30ebec255d1d6ce2e3dedea3df1df94f54de27d7088f61c7116fe287e3f4"
   }
 }
