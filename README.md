@@ -4,6 +4,8 @@
 
 It is written in Python on top of NumPy, SciPy and NetworkX. External engines such as [xTB](https://github.com/grimme-lab/xtb) and ORCA do the quantum chemistry through pluggable backends.
 
+![PyAR and xTB generate optimised water clusters](docs/_static/demo.png)
+
 <!-- Add a demo GIF or figure here, e.g. docs/_static/demo.gif -->
 
 Python 3.11–3.13 is the supported range, tested in CI. The distribution is `pyar-chem`; the Python namespace is `pyar`.
