@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "gate": "G7",
+  "status": "PASS",
+  "version": "1.6.0",
+  "approval_record": "docs/release_engineering/releases/1.6.0.json",
+  "candidate_sha": "4fbf06dc1dee1fa379bfae4f3d52a8e36cf6006c",
+  "tag": {
+    "name": "v1.6.0",
+    "commit": "4fbf06dc1dee1fa379bfae4f3d52a8e36cf6006c"
+  },
+  "publication": {
+    "workflow_run": "49851221573",
+    "published_at_utc": "2026-12-16T16:51:07Z",
+    "publish_job": "success",
+    "post_publish_verification_job": "failure",
+    "failure_notes": [
+      "Attempt 1: pip install ran about 45 s after upload and PyPI's simple index did not yet serve 1.6.0 (No matching distribution found).",
+      "Attempt 2: the installation passed, but the verifier required the removed pyar-cli command (FileNotFoundError). Fixed in #118; nothing was republished."
+    ]
+  },
+  "registry_verification": {
+    "workflow_run": "49854609136",
+    "workflow": ".github/workflows/verify-published-release.yml",
+    "verifier_commit": "6aac3a386f5f85858eab692f5862a4d773590757",
+    "python": "3.14",
+    "result": "PASS",
+    "pypi_sha256": {
+      "pyar_chem-1.6.0-py3-none-any.whl": "276b30ebec255d1d6ce2e3dedea3df1df94f54de27d7088f61c7116fe287e3f4",
+      "pyar_chem-1.6.0.tar.gz": "75f9d6e60dd7e2b671bbfa818db23ed9300c7326a7c6fd24f3e0fde5eb690f99"
+    },
+    "checks": [
+      "PyPI file names and SHA-256 hashes equal the approved artifacts",
+      "clean venv pip install pyar-chem==1.6.0",
+      "pip check",
+      "installed version 1.6.0 imported from the clean venv",
+      "pyar --help"
+    ]
+  },
+  "github_release": {
+    "url": "https://github.com/anooplab/pyar/releases/tag/v1.6.0",
+    "assets_sha256": {
+      "pyar_chem-1.6.0-py3-none-any.whl": "276b30ebec255d1d6ce2e3dedea3df1df94f54de27d7088f61c7116fe287e3f4",
+      "pyar_chem-1.6.0.tar.gz": "75f9d6e60dd7e2b671bbfa818db23ed9300c7326a7c6fd24f3e0fde5eb690f99"
+    }
+  }
+}
