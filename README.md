@@ -6,8 +6,6 @@ It is written in Python on top of NumPy, SciPy and NetworkX. External engines su
 
 ![PyAR and xTB generate optimised water clusters](docs/_static/demo.png)
 
-<!-- Add a demo GIF or figure here, e.g. docs/_static/demo.gif -->
-
 Python 3.11–3.13 is the supported range, tested in CI. The distribution is `pyar-chem`; the Python namespace is `pyar`.
 
 > **Version note:** this README and the documentation describe **PyAR 1.6**, which has a new command-line interface. `pip install pyar-chem` from PyPI currently gives an older release (1.5.x) with different commands. Until 1.6 is published, install from GitHub as shown below. Keep your existing environment for work done with older versions; older runs are not migrated automatically.
