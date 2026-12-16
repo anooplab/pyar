@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 1.6.0
+## 1.6.0 - 2026-12-16
 
 - Rewrite the README opening for new users: a plain description of what PyAR
   does, a note that PyPI still serves 1.5.x until 1.6 is published, a numbered
