@@ -19,6 +19,7 @@ def _reactants():
     )
 
 
+@pytest.mark.requires_obabel
 def test_adaptive_initialization_uses_bias_max_as_single_schedule(tmp_path, monkeypatch):
     reactant_a, reactant_b = _reactants()
     monkeypatch.chdir(tmp_path)

@@ -55,6 +55,7 @@ def test_minimal_and_orientations(inputs, dependencies, override, count):
     assert (request['scan_end'], request['scan_step'], request['scan_points']) == (None, None, None)
 
 
+@pytest.mark.requires_obabel
 def test_intramolecular_parameters_omit_second_fragment_fields(inputs, dependencies):
     with mock.patch.object(scan_bond, 'run_scan_bond_request') as run:
         cli.main(['scan-bond', inputs[1], '--atoms', '0', '1', '--backend', 'xtb'])

@@ -16,9 +16,9 @@ from workflow_golden_support import run_scenario
         "grow",
         "microsolvation",
         "microsolvation_resampling",
-        "reaction",
-        "scan_inter",
-        "scan_intra",
+        pytest.param("reaction", marks=pytest.mark.requires_obabel),
+        pytest.param("scan_inter", marks=pytest.mark.requires_obabel),
+        pytest.param("scan_intra", marks=pytest.mark.requires_obabel),
     ],
 )
 def test_workflow_matches_original_complete_evidence(

@@ -1,9 +1,12 @@
 """The supported request API executes discovery without trusting restart metadata."""
+import pytest
+
 from pyar.core.molecule import Molecule
 from pyar.reaction_request import ReactionRequest
 from pyar.workflows.reaction import run_reaction
 
 
+@pytest.mark.requires_obabel
 def test_request_discovery_preserves_caller_settings(tmp_path, deterministic_workflow_backend):
     settings = dict(software='xtb', xtb_model='gfn2', gamma=None)
     request = ReactionRequest([

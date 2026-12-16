@@ -55,6 +55,7 @@ def cli_case(tmp_path, monkeypatch):
     return ['scan-bond', 'molecule.xyz', '--atoms', '0', '1', '--backend', 'xtb']
 
 
+@pytest.mark.requires_obabel
 def test_single_input_cli_infers_mode_and_does_not_duplicate_charge(cli_case):
     with mock.patch('pyar.scripts.scan_bond.run_scan_bond_request') as run:
         cli.main([*cli_case, '--charge', '-2'])
@@ -65,6 +66,7 @@ def test_single_input_cli_infers_mode_and_does_not_duplicate_charge(cli_case):
     assert request['qc_params']['multiplicity_a'] == 1
 
 
+@pytest.mark.requires_obabel
 def test_single_input_preflight_is_readonly_and_shows_plan(cli_case, capsys):
     before = set(Path('.').iterdir())
     with mock.patch('pyar.scripts.scan_bond.run_scan_bond_request') as run, mock.patch(
@@ -78,6 +80,7 @@ def test_single_input_preflight_is_readonly_and_shows_plan(cli_case, capsys):
     assert 'points' in output and 'then free relaxation' in output
 
 
+@pytest.mark.requires_obabel
 def test_single_input_dry_run_records_the_proposed_plan(cli_case, capsys):
     with mock.patch('pyar.scripts.scan_bond.run_scan_bond_request') as run:
         cli.main([*cli_case, '--dry-run', '--json'])

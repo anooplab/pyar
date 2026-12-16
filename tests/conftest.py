@@ -4,6 +4,8 @@ Scientific campaigns must opt in explicitly; benchmark-harness tests are not
 scientific validation. All categories still execute in the full CI suite.
 """
 
+import shutil
+
 import pytest
 
 UNIT_FILES = {
@@ -31,7 +33,15 @@ REGRESSION_FILES = {
 
 
 def pytest_collection_modifyitems(items):
+    # CI installs OpenBabel, so these run there; local runs without it skip
+    # them with a clear reason instead of failing.
+    skip_obabel = pytest.mark.skip(
+        reason="requires the OpenBabel 'obabel' executable on PATH"
+    )
+    obabel_missing = shutil.which("obabel") is None
     for item in items:
+        if obabel_missing and item.get_closest_marker("requires_obabel"):
+            item.add_marker(skip_obabel)
         name = item.path.name
         if not any(
             item.get_closest_marker(m) for m in ("unit", "integration", "scientific")

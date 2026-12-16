@@ -292,6 +292,7 @@ def test_formula_geometry_stable_for_restart_resolution():
     assert aggregate.resolve_request(first).to_state_dict() == aggregate.resolve_request(second).to_state_dict()
 
 
+@pytest.mark.requires_obabel
 def test_xyz_conformer_check_validates_in_memory_without_writes(inputs):
     from rdkit import Chem
     molecule = Chem.AddHs(Chem.MolFromSmiles('O'))

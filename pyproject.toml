@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE", "THIRD_PARTY_LICENSES/*"]
 authors = [
-  {name = "Anakuthil Anoop", email = "anoop@chem.iitkgp.ac.in"},
+  {name = "Anakuthil Anoop", email = "anoop.a@duk.ac.in"},
 ]
 keywords = [
   "computational chemistry",
@@ -110,6 +110,7 @@ markers = [
   "tier2: inexpensive real-backend validation on scheduled or release runners",
   "tier3: extended scientific validation for major releases or scientific changes",
   "external_backend: requires a real external chemistry executable",
+  "requires_obabel: needs the OpenBabel obabel executable; skipped when it is not on PATH",
   "slow: expensive tests excluded from the fast lane only",
 ]
 
