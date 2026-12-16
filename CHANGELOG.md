@@ -2,6 +2,17 @@
 
 ## Unreleased — 1.6.0
 
+- Rewrite the README opening for new users: a plain description of what PyAR
+  does, a note that PyPI still serves 1.5.x until 1.6 is published, a numbered
+  quick start that installs xTB from conda-forge and downloads the water
+  example, and a link to CONTRIBUTING.md.
+
+- Mark tests that call the OpenBabel `obabel` executable with a registered
+  `requires_obabel` marker and skip them, with a stated reason, when `obabel`
+  is not on PATH. CI still installs OpenBabel and runs them.
+
+- Update the author contact email in package metadata.
+
 - Document MLatom/AIQM1, Gaussian and Turbomole as optional, user-configured
   integrations with native scientific calculations NOT_TESTED for this
   development milestone. Retain their adapters and software-contract tests;
