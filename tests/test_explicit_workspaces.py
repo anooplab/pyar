@@ -118,7 +118,7 @@ def test_worker_preserves_trial_geometry_and_random_progression(tmp_path):
         random.seed(123)
         np.random.seed(123)
         expected = create_trial_geometries(
-            "geom", first, second, 2, None, directory=tmp_path / "direct"
+            "geom", first, second, 2, None, directory=tmp_path / "direct", random_seed=123
         )
         expected_python, expected_numpy = random.random(), np.random.random()
         random.seed(123)
@@ -131,6 +131,7 @@ def test_worker_preserves_trial_geometry_and_random_progression(tmp_path):
             2,
             None,
             directory=tmp_path / "worker",
+            random_seed=123,
         )
         assert [m.name for m in actual] == [m.name for m in expected]
         for left, right in zip(actual, expected):

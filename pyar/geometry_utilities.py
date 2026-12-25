@@ -16,7 +16,7 @@ DEFAULT_ORIENTATIONS = values["how_many_orientations"]
 
 
 def orient_structures(first, second, *, orientations=DEFAULT_ORIENTATIONS, output='orientations',
-                      distance_scale=None, sequence_offset=0):
+                      distance_scale=None, sequence_offset=0, random_seed=None):
     from pyar.sampling.trial_generator import (
         generate_trial_vectors, merge_two_molecules, write_trial_vectors,
     )
@@ -24,13 +24,16 @@ def orient_structures(first, second, *, orientations=DEFAULT_ORIENTATIONS, outpu
         raise ValueError('--orientations must be a positive integer')
     if not isinstance(sequence_offset, int) or sequence_offset < 0:
         raise ValueError('--sequence-offset must be a nonnegative integer')
+    if random_seed is not None and (not isinstance(random_seed, int) or random_seed < 0):
+        raise ValueError('--random-seed must be a nonnegative integer')
     a, b = load_structure(first), load_structure(second)
     scale = (1.2 if b.number_of_atoms == 1 else 1.5) if distance_scale is None else distance_scale
     if not np.isfinite(scale) or scale <= 0:
         raise ValueError('--distance-scale must be finite and positive')
     directory = validate_output(output)
-    vectors = generate_trial_vectors(orientations, direction_method='fibonacci',
-                                     rotation_method='halton', sequence_offset=sequence_offset,
+    random_seed = int(np.random.SeedSequence().entropy) if random_seed is None else random_seed
+    vectors = generate_trial_vectors(orientations, seed=random_seed,
+                                     sequence_offset=sequence_offset,
                                      use_angles=b.number_of_atoms > 1)
     geometries = [merge_two_molecules(vector, a, b, distance_scaling=scale) for vector in vectors]
     directory.mkdir(parents=True, exist_ok=True)
@@ -41,8 +44,10 @@ def orient_structures(first, second, *, orientations=DEFAULT_ORIENTATIONS, outpu
         write_coordinates(filename, molecule.atoms_list, molecule.coordinates,
                           f'Encounter geometry from {first} and {second}; energy unavailable')
         files.append(str(filename))
+    (directory / 'random_seed.txt').write_text(f"{random_seed}\n", encoding="utf-8")
     return {'files': files, 'trial_vectors': str(directory / 'trial_vectors.dat'),
-            'distance_scale': scale, 'sequence_offset': sequence_offset}
+            'distance_scale': scale, 'sequence_offset': sequence_offset,
+            'random_seed': random_seed}
 
 
 def split_structure(filename, *, output=None, bond_scale=GRAPH_BOND_FACTOR):

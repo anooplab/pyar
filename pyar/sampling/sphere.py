@@ -11,6 +11,7 @@ from scipy.stats import qmc
 _GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))
 _VALID_DIRECTION_METHODS = (
     "fibonacci",
+    "fibonacci_randomized",
     "lhs",
     "random",
     "lhs_maximin",
@@ -43,6 +44,19 @@ def fibonacci_sphere(number_of_points: int, offset: float = 0.5, azimuth_offset:
     radius = np.sqrt(np.maximum(0.0, 1.0 - z * z))
     azimuth = indices * _GOLDEN_ANGLE + float(azimuth_offset)
     return np.column_stack((radius * np.cos(azimuth), radius * np.sin(azimuth), z))
+
+
+def randomized_fibonacci_sphere(number_of_points: int, seed: int | None = None) -> np.ndarray:
+    """Rotate a Fibonacci grid by one independent Haar-uniform SO(3) rotation.
+
+    A rigid rotation preserves all pairwise angular distances. The normal
+    four-vector is normalized by SciPy to a uniform unit quaternion.
+    """
+    from scipy.spatial.transform import Rotation
+
+    points = fibonacci_sphere(number_of_points)
+    rng = np.random.default_rng(seed)
+    return Rotation.from_quat(rng.normal(size=4)).apply(points)
 
 
 def latin_hypercube_sphere(number_of_points: int, seed: int | None = None) -> np.ndarray:
@@ -111,6 +125,8 @@ def generate_directions(
                 azimuth_offset=2.0 * math.pi * phase,
             )
         return fibonacci_sphere(count)
+    if method == "fibonacci_randomized":
+        return randomized_fibonacci_sphere(count, seed=seed)
     if method == "lhs":
         return latin_hypercube_sphere(count, seed=seed)
     if method == "random":

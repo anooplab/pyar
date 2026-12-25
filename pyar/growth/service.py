@@ -169,8 +169,8 @@ def workflow_state_path(run_directory):
 # Public metadata builder: retain keyword controls; there is no forwarding chain.
 def sampling_configuration(
     *,
-    direction_method="fibonacci",
-    rotation_method="halton",
+    direction_method="fibonacci_randomized",
+    rotation_method="random",
     number_of_orientations=None,
     sequence_offset=0,
     oversample_factor=8,
@@ -880,6 +880,7 @@ def generate_orientations(seed: SeedRun):
             count,
             seed.run.policy.site,
             directory=directory,
+            reuse_saved_vectors=True,
         )
         aggregator_logger.debug("Orientations are made.")
     else:
