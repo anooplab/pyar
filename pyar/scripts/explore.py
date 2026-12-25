@@ -68,11 +68,9 @@ def _copy_molecule(molecule):
 
 
 def create_composite_molecule_wrapper(seed, monomer, pathway, sequence_offset=0):
-    """Create one candidate composite geometry for a pathway.
+    """Create a candidate composite using fresh stochastic trial vectors.
 
-    The wrapper seeds the orientation generator with ``sequence_offset`` so
-    repeated populations are reproducible while still producing distinct
-    geometry sets.
+    The population offset selects a substream; it is not a fixed random seed.
     """
     composite = _copy_molecule(seed)
     points = generate_points(len(pathway), sequence_offset=sequence_offset)

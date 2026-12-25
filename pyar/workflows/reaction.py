@@ -516,7 +516,8 @@ def initialize_reaction_run(
     directory = directory / trials
     if site is None:
         all_orientations = trial_generation.create_trial_geometries(
-            "geom", reactant_a, reactant_b, hm_orientations, site, directory=directory
+            "geom", reactant_a, reactant_b, hm_orientations, site, directory=directory,
+            reuse_saved_vectors=True,
         )
     else:
         all_orientations = pyar.scan.generate_guess_for_bonding(

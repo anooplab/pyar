@@ -177,12 +177,14 @@ class OrientationSamplingTests(unittest.TestCase):
 
         generated = orientation_sampling.generate_trial_vectors(12, use_angles=False)
 
-        np.testing.assert_allclose(generated[:, :3], expected)
+        np.testing.assert_allclose(generated[:, :3] @ generated[:, :3].T,
+                                   expected @ expected.T, atol=1e-12)
+        np.testing.assert_array_equal(generated[:, 3:], 0.0)
 
     def test_sequence_offset_generates_reproducible_distinct_variants(self):
-        first = orientation_sampling.generate_trial_vectors(8, sequence_offset=2)
-        second = orientation_sampling.generate_trial_vectors(8, sequence_offset=2)
-        different = orientation_sampling.generate_trial_vectors(8, sequence_offset=3)
+        first = orientation_sampling.generate_trial_vectors(8, seed=19, sequence_offset=2)
+        second = orientation_sampling.generate_trial_vectors(8, seed=19, sequence_offset=2)
+        different = orientation_sampling.generate_trial_vectors(8, seed=19, sequence_offset=3)
 
         np.testing.assert_allclose(first, second)
         self.assertFalse(np.allclose(first, different))

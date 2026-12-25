@@ -41,7 +41,7 @@ def test_top_level_help(capsys):
     assert all(command in output for command in ['orient', 'deduplicate', 'select', 'identify', 'split', 'trace'])
 
 
-def test_orient_defaults_deterministic_and_inputs_untouched(tmp_path, monkeypatch):
+def test_orient_defaults_stochastic_and_inputs_untouched(tmp_path, monkeypatch):
     a = xyz(tmp_path, 'a.xyz')
     b = xyz(tmp_path, 'b.xyz')
     inputs = [Path(a).read_bytes(), Path(b).read_bytes()]
@@ -57,8 +57,14 @@ def test_orient_defaults_deterministic_and_inputs_untouched(tmp_path, monkeypatc
     assert len(list(first.glob('*.xyz'))) == 8
     assert (first / 'trial_vectors.dat').exists()
     main(['orient', a, b, '--output', 'again'])
+    first_vectors = np.loadtxt(first / 'trial_vectors.dat')
+    again_vectors = np.loadtxt(tmp_path / 'again' / 'trial_vectors.dat')
+    assert not np.allclose(first_vectors[:, :3], again_vectors[:, :3])
+    assert not np.allclose(first_vectors[:, 3:], again_vectors[:, 3:])
+    seed = (first / 'random_seed.txt').read_text().strip()
+    main(['orient', a, b, '--random-seed', seed, '--output', 'replay'])
     assert {p.name: p.read_bytes() for p in first.iterdir()} == {
-        p.name: p.read_bytes() for p in (tmp_path / 'again').iterdir()}
+        p.name: p.read_bytes() for p in (tmp_path / 'replay').iterdir()}
     assert inputs == [Path(a).read_bytes(), Path(b).read_bytes()]
     with pytest.raises(SystemExit):
         main(['orient', a, b])

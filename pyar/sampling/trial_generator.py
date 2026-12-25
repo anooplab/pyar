@@ -5,6 +5,8 @@ from pathlib import Path
 
 import itertools
 import logging
+import os
+import tempfile
 from typing import List, Tuple
 
 import networkx as nx
@@ -174,47 +176,50 @@ def spherical_to_cartesian(r, theta, phi):
 def generate_trial_vectors(
     number_of_points: int,
     *,
-    direction_method: str = "fibonacci",
-    rotation_method: str = "halton",
+    direction_method: str = "fibonacci_randomized",
+    rotation_method: str = "random",
     seed: int | None = None,
     sequence_offset: int = 0,
     oversample_factor: int = 8,
     use_angles: bool = True,
 ) -> np.ndarray:
-    """Return direction and orientation vectors for trial geometries.
+    """Return unit placement directions and Z-X-Z Euler angles (radians).
 
-    The first three columns are unit direction vectors. The final three
-    columns are Z-X-Z Euler angles in radians for the monomer orientation.
-    ``sequence_offset`` advances both the direction sequence and, when
-    orientations are used, the rotation sequence.
+    Defaults are a rigidly randomized Fibonacci grid and independent uniform
+    random monomer rotations. A missing seed uses fresh entropy even when a
+    sequence offset is supplied. An explicit seed plus offset is reproducible.
+    Explicit fibonacci/halton retains the historical deterministic sequence.
     """
     count = _require_count(number_of_points)
+    offset = int(sequence_offset)
+    if offset < 0 or (seed is not None and int(seed) < 0):
+        raise ValueError("sampling seed and sequence offset must be nonnegative")
+    # Independent child streams prevent coupling the grid rotation to any
+    # monomer rotation, and do not touch NumPy's global random state.
+    direction_stream, rotation_stream = np.random.SeedSequence(
+        seed, spawn_key=(offset,)
+    ).spawn(2)
+    direction_seed = int(direction_stream.generate_state(1, dtype=np.uint64)[0])
+    rotation_seed = int(rotation_stream.generate_state(1, dtype=np.uint64)[0])
     directions = generate_directions(
         direction_method,
         count,
-        seed=seed,
-        sequence_offset=sequence_offset,
+        seed=direction_seed,
+        sequence_offset=offset,
         oversample_factor=oversample_factor,
     )
     if use_angles:
-        rotation_offset = None
-        if sequence_offset or seed is not None:
-            rotation_offset = int(sequence_offset) * count
-            if seed is not None:
-                rotation_offset += int(seed)
         if rotation_method == "halton":
+            rotation_offset = offset * count + (0 if seed is None else int(seed))
             quaternions = halton_quaternions(count, seed=rotation_offset)
         elif rotation_method == "random":
-            quaternions = random_quaternions(count, seed=rotation_offset)
+            quaternions = random_quaternions(count, seed=rotation_seed)
         else:
             valid_methods = ", ".join(_VALID_ROTATION_METHODS)
             raise ValueError(
                 f"Unknown rotation method: {rotation_method!r}. "
                 f"Valid methods are: {valid_methods}."
             )
-    else:
-        quaternions = None
-    if use_angles:
         canonical_quaternions = np.array([canonicalize_quaternion(q) for q in quaternions], dtype=float)
         angles = quaternions_to_euler_zxz(canonical_quaternions)
     else:
@@ -222,42 +227,57 @@ def generate_trial_vectors(
     return np.column_stack((directions, angles))
 
 
-def generate_points(number_of_orientations, sequence_offset=0):
-    """Generate default trial direction and monomer-orientation vectors.
-
-    The default direction method is spherical Fibonacci sampling and the
-    default rotation method is Halton quaternion sampling.
-    ``number_of_orientations`` is the trial count passed through to the
-    underlying direction sampler.
-    """
+def generate_points(number_of_orientations, sequence_offset=0, *, seed=None):
+    """Generate fresh placement directions and monomer orientations by default."""
     return generate_trial_vectors(
-        number_of_orientations,
-        direction_method="fibonacci",
-        rotation_method="halton",
-        sequence_offset=sequence_offset,
+        number_of_orientations, seed=seed, sequence_offset=sequence_offset,
         use_angles=True,
     )
 
 
 def create_trial_geometries(
-    molecule_id, seed, monomer, number_of_orientations, site, *, directory=None
+    molecule_id, seed, monomer, number_of_orientations, site, *, directory=None,
+    random_seed=None, reuse_saved_vectors=False,
+    direction_method="fibonacci_randomized", rotation_method="random",
 ):
-    """Generate and write merged trial geometries for one growth operation."""
+    """Generate merged trial geometries; optionally replay a saved batch."""
     directory = Path(directory or Path.cwd()).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     if monomer.number_of_atoms == 1:
         proximity_factor = 1.2
     else:
         proximity_factor = 1.5
+    count = _require_count(number_of_orientations)
+    vector_path = directory / "trial_vectors.dat"
+    use_angles = monomer.number_of_atoms > 1
     trial_generation_logger.debug('Generating points')
-    points_and_angles = generate_trial_vectors(
-        number_of_orientations,
-        direction_method="fibonacci",
-        rotation_method="halton",
-        use_angles=monomer.number_of_atoms > 1,
-    )
+    if reuse_saved_vectors and vector_path.exists():
+        points_and_angles = np.loadtxt(vector_path, ndmin=2)
+        if (points_and_angles.shape != (count, 6)
+                or not np.isfinite(points_and_angles).all()
+                or not np.allclose(np.linalg.norm(points_and_angles[:, :3], axis=1), 1.0)
+                or (not use_angles and np.any(points_and_angles[:, 3:] != 0))):
+            raise ValueError(f"Invalid saved trial vectors: {vector_path}")
+    else:
+        if reuse_saved_vectors and any(directory.glob(f"trial_*_{molecule_id}.xyz")):
+            raise ValueError(f"Cannot resume existing trial geometries without {vector_path}")
+        points_and_angles = generate_trial_vectors(
+            count, direction_method=direction_method, rotation_method=rotation_method,
+            seed=random_seed, use_angles=use_angles,
+        )
+        # Publish complete vectors atomically before any XYZ is written, so a
+        # partial batch can be regenerated without resampling its orientations.
+        with tempfile.NamedTemporaryFile(dir=directory, prefix=".trial_vectors.",
+                                         delete=False) as temporary:
+            temp_path = Path(temporary.name)
+        try:
+            write_trial_vectors(points_and_angles, temp_path)
+            with temp_path.open("rb") as stream:
+                os.fsync(stream.fileno())
+            os.replace(temp_path, vector_path)
+        finally:
+            temp_path.unlink(missing_ok=True)
     trial_generation_logger.debug('Generated points')
-    write_trial_vectors(points_and_angles, str(directory / "trial_vectors.dat"))
     trial_generation_logger.debug('generate orientations from points and angles')
     orientations = []
     filename_prefix = 'trial_'

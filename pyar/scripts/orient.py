@@ -10,7 +10,10 @@ def build_parser(prog=None):
     parser.add_argument('second', metavar='B.xyz')
     parser.add_argument('--orientations', '-N', type=int, default=DEFAULT_ORIENTATIONS)
     parser.add_argument('--distance-scale', type=float)
-    parser.add_argument('--sequence-offset', type=int, default=0)
+    parser.add_argument('--sequence-offset', type=int, default=0,
+                        help='Select a substream of the random seed')
+    parser.add_argument('--random-seed', type=int,
+                        help='Reproduce an earlier sampling set; default uses fresh entropy')
     parser.add_argument('--output', default='orientations')
     return parser
 
@@ -21,8 +24,9 @@ def main(argv=None, *, prog=None):
     try:
         result = orient_structures(args.first, args.second, orientations=args.orientations,
                                    distance_scale=args.distance_scale, sequence_offset=args.sequence_offset,
-                                   output=args.output)
+                                   random_seed=args.random_seed, output=args.output)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     print(f"Generated {len(result['files'])} encounter geometries in {args.output}")
+    print(f"Random seed: {result['random_seed']}")
     print(f"Trial vectors: {result['trial_vectors']}")
